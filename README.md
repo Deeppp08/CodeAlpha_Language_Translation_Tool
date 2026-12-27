@@ -1,51 +1,91 @@
 # LinguaAI — Language Translation Tool
 
-A modern, responsive, AI-inspired language translation web application built for the **CodeAlpha Artificial Intelligence Internship** using pure **HTML5**, **CSS3**, and **Vanilla JavaScript (ES6+)** with zero frameworks or build tools.
+**[Open the live demo](https://deeppp08.github.io/CodeAlpha_Language_Translation_Tool/)** · [Screenshots](#screenshots) · [Run locally](#run-locally) · [Supported languages](#supported-languages) · [MIT License](LICENSE)
+
+LinguaAI translates short passages between 21 languages using the MyMemory Translation API. You can listen to the original and translated text, copy the result, and revisit your last 10 translations.
+
+Built by [Deep Pal](https://github.com/Deeppp08) for the **CodeAlpha Artificial Intelligence Internship** using HTML5, CSS3, and vanilla JavaScript.
+
+## Screenshots
+
+| Dark mode · English → Hindi | Light mode · English → Gujarati |
+| :---: | :---: |
+| [![LinguaAI in dark mode showing the Hindi translation of a question about the nearest railway station](screenshots/linguaai-dark.jpg)](screenshots/linguaai-dark.jpg) | [![LinguaAI in light mode showing the Gujarati translation and both results in Recent Translations](screenshots/linguaai-light-gujarati.jpg)](screenshots/linguaai-light-gujarati.jpg) |
+
+Select either screenshot to view it at full size.
+
+## Try it in a minute
+
+1. Open the [live demo](https://deeppp08.github.io/CodeAlpha_Language_Translation_Tool/) and keep the default **English → Hindi** selection.
+2. Enter `Where is the nearest railway station?` and click **Translate**. You can also press `Ctrl + Enter` on Windows or Linux, or `Cmd + Enter` on macOS.
+3. Select **Listen** under the Hindi result to hear it aloud, or **Copy** to paste it into another app.
+4. Change the target language to **Gujarati** and translate again. Open **Recent Translations** and select **Reuse** to return to the Hindi translation.
 
 ## Features
 
-- **Modern SaaS Interface:** Clean gradient backdrop, crisp elevated cards, subtle shadows, smooth transitions, and a toggleable **Light / Dark theme** (persisted in `localStorage`).
-- **Dual Translation Panels:** Side-by-side Source and Target panels on desktop that stack cleanly on tablet and mobile, with the **Swap Languages** button centered between them.
-- **21 Languages:** Curated global and Indian language pairs (English, Hindi, Gujarati, Spanish, French, German, Japanese, Chinese, Arabic, Portuguese, Russian, Korean, Italian, Bengali, Punjabi, Tamil, Telugu, Marathi, Urdu, Dutch, Turkish) with default **English → Hindi** selection and duplicate-language prevention.
-- **Real-Time Translation:** Powered by the **MyMemory Translation API** with request timeout protection, `AbortController` cancellation, HTTP & API-level status checks, and same-language short-circuiting.
-- **Character & UTF-8 Byte Counter:** Live character counter (`0 / 500`) plus a warning badge when multibyte scripts approach the 500-byte API request limit.
-- **One-Click Copy:** Uses `navigator.clipboard.writeText()` with a graceful fallback for local `file://` usage and visual `Copied!` feedback.
-- **Text-to-Speech (TTS):** Built-in **Web Speech API** pronunciation for both source and translated text, with intelligent voice matching and stop/replay toggle.
-- **Translation History:** Automatically saves the last **10 successful translations** in `localStorage` with language pair badges, relative timestamps, one-click **Reuse**, and **Clear History**.
-- **Typed Toast Notifications:** Non-blocking success, error, and info toast alerts for copy actions, completed translations, history actions, and errors.
-- **Keyboard Friendly:** Press `Ctrl + Enter` (or `Cmd + Enter` on macOS) inside the source box to translate immediately.
+| Feature | How it works |
+| --- | --- |
+| Language selection | Choose two different languages or swap the translation direction in one click. |
+| Input length | A live character counter and a separate UTF-8 byte warning help you stay within the API limit. |
+| Voice playback | Listen to either panel and stop or replay speech using the browser’s Web Speech API. |
+| Translation history | Reuse the 10 most recent successful translations or remove them with **Clear History**. |
+| Responsive layout | The panels sit side by side on larger screens and stack on smaller screens. The browser remembers your light or dark theme. |
+| Request feedback | Status messages show when translation is in progress, a request times out, or the service returns an error. |
 
-## Folder Structure
+## Supported languages
 
-```text
-language-translator/
-├── index.html   # Semantic HTML5 markup (zero inline CSS/JS)
-├── style.css    # CSS3 design tokens, themes, animations & responsive grid
-├── script.js    # Modular ES6+ UI logic, MyMemory API, Clipboard & Web Speech
-└── README.md    # Documentation & setup instructions
-```
+Arabic, Bengali, Chinese, Dutch, English, French, German, Gujarati, Hindi, Italian, Japanese, Korean, Marathi, Portuguese, Punjabi, Russian, Spanish, Tamil, Telugu, Turkish, and Urdu.
 
-## How to Run
+## Run locally
 
-No installation or build step is required.
+No package installation, build step, or API key is required. Translation needs an internet connection.
 
-### Option 1: Open directly in a browser
-Double-click `language-translator/index.html` or open it with Chrome, Edge, or Firefox.
+### Option 1 — Open the HTML file
 
-### Option 2: VS Code Live Server (Recommended)
-1. Open the `CodeAlpha_Language_Translation_Tool` folder in VS Code.
-2. Install the **Live Server** extension if you don't already have it.
-3. Right-click `language-translator/index.html` → **Open with Live Server**.
+Download and extract the repository, then open `index.html` in a browser. If clipboard access is restricted for local files, use the local server option below.
 
-### Option 3: Quick local HTTP server (Python)
+### Option 2 — Start a local server
+
+If you have Git and Python 3 installed, run the following commands in a terminal. If you already have a copy, open the repository folder in your terminal and run only the last command.
+
 ```bash
-cd language-translator
-python -m http.server 8000
+git clone https://github.com/Deeppp08/CodeAlpha_Language_Translation_Tool.git
+cd CodeAlpha_Language_Translation_Tool
+python -m http.server 8000 --bind 127.0.0.1
 ```
-Then visit `http://localhost:8000` in your browser.
 
-## API & Browser Notes
+Open <http://127.0.0.1:8000>. If your system uses `python3` or `py`, substitute that command for `python`. Press `Ctrl + C` in the terminal to stop the server.
 
-- **MyMemory Free Tier:** Anonymous requests are limited to ~5,000 characters/day and **500 UTF-8 bytes per request**. Non-Latin scripts (such as Hindi, Arabic, or Chinese) use 2–4 bytes per character.
-- **Privacy:** Entered text is sent over HTTPS directly to the public MyMemory API endpoint. Avoid translating sensitive or confidential data.
-- **Web Speech API:** Voice availability depends on your browser and operating system. If no native voice is installed for a selected language, the browser falls back to its default voice and displays a notice.
+If you use VS Code with **Live Server**, open the repository folder, right-click `index.html`, and select **Open with Live Server**.
+
+## How translation works
+
+The browser sends an HTTPS request to MyMemory using `fetch()`. The `q` parameter contains the input text, and `langpair` specifies the translation direction. For example, `en|hi` means English to Hindi.
+
+```http
+GET https://api.mymemory.translated.net/get?q=Hello&langpair=en%7Chi
+```
+
+JavaScript checks the HTTP and API response statuses, reads `responseData.translatedText`, and displays the result in the target panel. An `AbortController` cancels requests that take too long.
+
+### Usage limits and privacy
+
+- **Request size** — MyMemory accepts up to [500 UTF-8 bytes of input per request](https://mymemory.translated.net/doc/spec.php). For example, `Hello` takes 5 bytes and `नमस्ते` takes 18 bytes. If the byte warning appears, split the passage into shorter sentences.
+- **Daily quota** — MyMemory allows [5,000 characters per day for anonymous use](https://mymemory.translated.net/doc/usagelimits.php).
+- **Privacy** — Text submitted for translation goes to MyMemory. Avoid entering passwords or confidential information. The browser saves recent translations and your theme in `localStorage`. On a shared device, use **Clear History** to remove saved translations from that browser.
+- **Speech support** — Available voices depend on the browser and operating system. If a matching voice is unavailable, the browser may use its default voice.
+
+## Project files
+
+| File | Purpose |
+| --- | --- |
+| [index.html](index.html) | Translation panels, language selectors, controls, and history |
+| [style.css](style.css) | Responsive layout, light and dark themes, and transitions |
+| [script.js](script.js) | Translation requests, input validation, speech, clipboard, and local storage |
+| [screenshots/](screenshots/) | Light and dark mode previews from the live demo |
+| [README.md](README.md) | Usage and setup instructions |
+| [LICENSE](LICENSE) | MIT License |
+
+## License
+
+LinguaAI is released under the [MIT License](LICENSE).
